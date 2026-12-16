@@ -1,0 +1,24 @@
+{
+ "actions": [],
+ "autoname": "hash",
+ "creation": "2026-12-16 00:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": ["user", "provider", "groups", "login_time"],
+ "fields": [
+  {"fieldname": "user", "fieldtype": "Link", "in_list_view": 1, "label": "User", "options": "User", "read_only": 1},
+  {"fieldname": "provider", "fieldtype": "Data", "label": "Provider", "read_only": 1},
+  {"fieldname": "groups", "fieldtype": "Small Text", "in_list_view": 1, "label": "Groups", "read_only": 1},
+  {"fieldname": "login_time", "fieldtype": "Datetime", "label": "Login Time", "read_only": 1}
+ ],
+ "links": [],
+ "modified": "2026-12-16 00:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "SSO Events",
+ "name": "SSO Login Event",
+ "owner": "Administrator",
+ "permissions": [{"read": 1, "report": 1, "role": "System Manager"}],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}
