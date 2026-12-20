@@ -2,6 +2,7 @@ import frappe
 from frappe.utils import oauth
 
 FLAG = "_sso_events_patched"
+PROTECTED = {"Administrator", "Guest"}
 
 
 def apply():
@@ -16,31 +17,69 @@ def apply():
 
     def update_oauth_user(user, data, provider):
         result = original(user, data, provider)
-        if result is False:               # login refused, record nothing
+        if result is False:                      # login refused
             return result
-        try:
-            record_login(user, data, provider)
-        except Exception:
-            frappe.log_error(title="sso_events: recording login failed")
+
+        email = user if isinstance(user, str) else getattr(user, "name", None)
+        if not email or not frappe.db.exists("User", email):
+            return result
+
+        groups = parse_groups(data)
+        for step in (sync_roles, record_login):
+            try:
+                step(email, groups, provider)
+            except Exception:
+                frappe.log_error(title=f"sso_events: {step.__name__} failed")
+        frappe.db.commit()
         return result
 
     oauth.update_oauth_user = update_oauth_user
     setattr(oauth, FLAG, True)
 
 
-def record_login(user, data, provider):
+def parse_groups(data):
     raw = data.get("groups") or []
     if isinstance(raw, str):
         raw = raw.split(",")
-    groups = sorted({g.strip().lower() for g in raw if g and g.strip()})
-    # ",devops,finance," lets webhook conditions use a plain substring check
-    stored = ("," + ",".join(groups) + ",") if groups else ""
+    return sorted({g.strip().lower() for g in raw if g and g.strip()})
 
+
+def sync_roles(user, groups, provider):
+    if user in PROTECTED:
+        return
+    settings = frappe.get_single("SSO Settings")
+    if not settings.sync_roles:
+        return
+
+    mapping = {}
+    for row in settings.mappings:
+        mapping.setdefault(row.group.strip().lower(), set()).add(row.role)
+
+    managed = {r for roles in mapping.values() for r in roles}
+    wanted = {r for g in groups for r in mapping.get(g, ())}
+
+    doc = frappe.get_doc("User", user)
+    current = {r.role for r in doc.roles}
+    to_add = wanted - current
+    to_remove = (current & managed) - wanted
+    if not (to_add or to_remove):
+        return
+
+    for row in list(doc.roles):
+        if row.role in to_remove:
+            doc.remove(row)
+    for role in to_add:
+        doc.append("roles", {"role": role})
+
+    doc.flags.ignore_permissions = True
+    doc.save()
+
+
+def record_login(user, groups, provider):
     frappe.get_doc({
         "doctype": "SSO Login Event",
         "user": user,
         "provider": provider,
-        "groups": stored,
+        "groups": ("," + ",".join(groups) + ",") if groups else "",
         "login_time": frappe.utils.now_datetime(),
     }).insert(ignore_permissions=True)
-    frappe.db.commit()    # webhooks are enqueued after commit
