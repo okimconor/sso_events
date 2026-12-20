@@ -1,0 +1,26 @@
+{
+ "actions": [],
+ "allow_rename": 0,
+ "autoname": "field:group",
+ "creation": "2026-12-20 00:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": ["group", "roles"],
+ "fields": [
+  {"fieldname": "group", "fieldtype": "Data", "in_list_view": 1, "label": "LLDAP Group", "reqd": 1, "unique": 1},
+  {"fieldname": "roles", "fieldtype": "Table MultiSelect", "label": "Frappe Roles", "options": "SSO Role Link", "reqd": 1}
+ ],
+ "links": [],
+ "modified": "2026-12-20 00:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "SSO Events",
+ "name": "SSO Group Mapping",
+ "naming_rule": "By fieldname",
+ "owner": "Administrator",
+ "permissions": [
+  {"create": 1, "delete": 1, "read": 1, "role": "System Manager", "write": 1}
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}

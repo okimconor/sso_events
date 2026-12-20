@@ -44,17 +44,21 @@ def parse_groups(data):
     return sorted({g.strip().lower() for g in raw if g and g.strip()})
 
 
+def get_mapping():
+    mapping = {}
+    for name in frappe.get_all("SSO Group Mapping", pluck="name"):
+        doc = frappe.get_doc("SSO Group Mapping", name)
+        mapping[name.strip().lower()] = {r.role for r in doc.roles}
+    return mapping
+
+
 def sync_roles(user, groups, provider):
     if user in PROTECTED:
         return
-    settings = frappe.get_single("SSO Settings")
-    if not settings.sync_roles:
+    if not frappe.get_single("SSO Settings").sync_roles:
         return
 
-    mapping = {}
-    for row in settings.mappings:
-        mapping.setdefault(row.group.strip().lower(), set()).add(row.role)
-
+    mapping = get_mapping()
     managed = {r for roles in mapping.values() for r in roles}
     wanted = {r for g in groups for r in mapping.get(g, ())}
 

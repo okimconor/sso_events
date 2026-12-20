@@ -1,16 +1,15 @@
 {
  "actions": [],
- "creation": "2026-12-19 00:00:00.000000",
+ "creation": "2026-12-20 00:00:00.000000",
  "doctype": "DocType",
  "engine": "InnoDB",
- "field_order": ["sync_roles", "mappings"],
+ "field_order": ["sync_roles"],
  "fields": [
-  {"default": "1", "fieldname": "sync_roles", "fieldtype": "Check", "label": "Sync roles from SSO groups at login"},
-  {"fieldname": "mappings", "fieldtype": "Table", "label": "Group to Role Mapping", "options": "SSO Group Role Map"}
+  {"default": "1", "fieldname": "sync_roles", "fieldtype": "Check", "label": "Sync roles from SSO groups at login"}
  ],
  "issingle": 1,
  "links": [],
- "modified": "2026-12-19 00:00:00.000000",
+ "modified": "2026-12-20 00:00:00.000000",
  "modified_by": "Administrator",
  "module": "SSO Events",
  "name": "SSO Settings",
